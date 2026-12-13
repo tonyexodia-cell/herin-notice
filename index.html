@@ -88,7 +88,7 @@ footer a{color:var(--accent)}
 </header>
 <div class="wrap">
 <div class="cols">
-<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#0-activer-herin">0. Activer Hérin</a></li><li><a href="#1-a-quoi-sert-herin">1. À quoi sert Hérin</a></li><li><a href="#2-le-calcul-de-la-dose">2. Le calcul de la dose</a></li><li><a href="#3-la-cible-temp-dynamique-prevention-des-hypos">3. La cible temp dynamique (prévention des hypos)</a></li><li><a href="#4-les-reglages-un-par-un">4. Les réglages, un par un</a></li><li><a href="#5-herin-et-le-reste-daaps">5. Hérin et le reste d&#x27;AAPS</a></li><li><a href="#6-limites-connues">6. Limites connues</a></li><li><a href="#7-pour-les-developpeurs-controles-apres-une-mise-a-jour">7. Pour les développeurs : contrôles après une mise à jour</a></li></ol></nav>
+<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#0-activer-herin">0. Activer Hérin</a></li><li><a href="#1-a-quoi-sert-herin">1. À quoi sert Hérin</a></li><li><a href="#2-le-calcul-de-la-dose">2. Le calcul de la dose</a></li><li><a href="#3-la-cible-temp-dynamique-prevention-des-hypos">3. La cible temp dynamique (prévention des hypos)</a></li><li><a href="#3-bis-la-basale-dynamique">3 bis. La basale dynamique</a></li><li><a href="#4-les-reglages-un-par-un">4. Les réglages, un par un</a></li><li><a href="#5-herin-et-le-reste-daaps">5. Hérin et le reste d&#x27;AAPS</a></li><li><a href="#6-limites-connues">6. Limites connues</a></li><li><a href="#7-pour-les-developpeurs-controles-apres-une-mise-a-jour">7. Pour les développeurs : contrôles après une mise à jour</a></li></ol></nav>
 <main>
 
 <hr />
@@ -273,6 +273,56 @@ H est ensuite arrondi au pas de la pompe
 <li>Plafond fixe : <strong>160 mg/dL</strong>. Une valeur très proche de la cible déjà en cours ne la remplace pas.</li>
 </ul>
 <hr />
+<h2 id="3-bis-la-basale-dynamique">3 bis. La basale dynamique</h2>
+<p>Module séparé, <strong>désactivé par défaut</strong>, avec son propre interrupteur « <strong>Basale dynamique</strong> ». Il donne plus d'amplitude au SMB quand la glycémie monte légèrement.</p>
+<h3 id="principe">Principe</h3>
+<p>Le SMB travaille à partir d'une <strong>basale de référence</strong> : celle du profil. Quand les conditions ci-dessous sont réunies, Hérin lui donne cette basale <strong>multipliée</strong> par un facteur. Le SMB calcule alors avec cette basale plus grande : ses boluses SMB peuvent être plus grands, et, quand il juge que tout est dans la cible, il pose une basale temporaire égale à cette basale multipliée. <strong>Ce n'est pas seulement un plafond plus haut : de l'insuline est réellement livrée en plus.</strong></p>
+<h3 id="le-facteur">Le facteur</h3>
+<p>Le facteur est la <strong>durée de l'insuline choisie avec « Quel est votre insuline (C) »</strong>, en heures :</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Insuline</th>
+<th>Facteur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apidra</td>
+<td>×2</td>
+</tr>
+<tr>
+<td>Lyumjev, Fiasp</td>
+<td>×2,75</td>
+</tr>
+<tr>
+<td>NovoRapid, Humalog, Aspart</td>
+<td>×3</td>
+</tr>
+<tr>
+<td>Umuline Rapide, Actrapid</td>
+<td>×4</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="conditions-toutes-a-la-fois-sinon-1">Conditions (toutes à la fois, sinon ×1)</h3>
+<ol>
+<li>La flèche de tendance est <strong>↗ (monte légèrement)</strong>, et la glycémie a <strong>moins de 10 minutes</strong>. Les flèches ↑ et ↑↑, la flèche à plat et les flèches descendantes donnent ×1.</li>
+<li>La glycémie actuelle est <strong>au moins égale à la glycémie minimale pour livrer</strong>.</li>
+<li>Au dernier calcul du SMB (moins de 10 minutes), sa <strong>prédiction de glycémie finale était au-dessus de la cible</strong> : le SMB voulait déjà corriger.</li>
+</ol>
+<p>Dès qu'une condition n'est plus vraie, le facteur redevient ×1 au calcul suivant (toutes les 5 minutes).</p>
+<h3 id="les-plafonds-suivent">Les plafonds suivent</h3>
+<p>Les plafonds de basale du SMB (multiplicateur de la basale courante, multiplicateur de la basale maximale journalière, basale maximale relevée à la basale maximale du jour) sont calculés avec la basale multipliée, comme si tu avais augmenté la basale du profil à la main. Restent inchangés : le <strong>maximum d'IA</strong> d'AAPS, la <strong>limite dure de basale</strong> d'AAPS et les protections du SMB (pas de SMB si sa prédiction est sous la cible, etc.).</p>
+<h3 id="important-la-basale-du-profil">Important : la basale du profil</h3>
+<p><strong>La basale du profil doit être la basale minimale nécessaire.</strong> Ne la gonfle jamais pour couvrir des heures critiques : le facteur s'ajoute à ce que tu as réglé, et une basale déjà augmentée serait comptée deux fois.</p>
+<p>Quand le facteur s'applique, la raison du calcul du SMB (écran OpenAPS) commence par « [Hérin : basale x3] ». Une ligne de debug est aussi écrite dans les logs.</p>
+<h3 id="limites">Limites</h3>
+<ul>
+<li>Hérin continue d'ajouter son propre bolus de correction, et l'algorithme ne voit pas l'insuline de Hérin : pendant une montée, l'effet cumulé des deux peut être important.</li>
+<li>La prédiction du SMB date du calcul précédent (5 minutes).</li>
+</ul>
+<hr />
 <h2 id="4-les-reglages-un-par-un">4. Les réglages, un par un</h2>
 <h3 id="reglages-de-herin">Réglages de Hérin</h3>
 <div class="tw"><table>
@@ -314,6 +364,12 @@ H est ensuite arrondi au pas de la pompe
 <td>Champ texte de plages <code>début-fin:valeur</code></td>
 <td><code>0-24:25</code></td>
 <td>Hauteur de D dans l'historique, par plage horaire de C (pic d'action, pas injection) : 50 = médiane, 100 = valeurs les plus hautes (plus d'insuline), 0 = les plus basses. Heure sans plage ou texte invalide : 25. Voir § 2.2 bis. D ne peut jamais dépasser la glycémie la plus haute observée. Sans effet sur la cible temp dynamique. 0 ne coupe pas Hérin.</td>
+</tr>
+<tr>
+<td><strong>Basale dynamique</strong></td>
+<td>Interrupteur</td>
+<td>Désactivé</td>
+<td>Voir le § 3 bis. Le SMB travaille avec une basale multipliée par la durée de l'insuline quand la flèche monte légèrement (↗), que la glycémie est au moins égale à la glycémie minimale et que sa prédiction est au-dessus de la cible. La basale du profil doit être la basale minimale nécessaire.</td>
 </tr>
 <tr>
 <td><strong>Cible temp dynamique</strong></td>

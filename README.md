@@ -1,9 +1,8 @@
-# Hérin pour AAPS : notice
+# Notice de Hérin
 
-Page de documentation de **Hérin**, un algorithme APS ajouté à AAPS (AndroidAPS).
+`index.html` est construit automatiquement à partir de `NOTICE_HERIN.md` du dépôt
+[AndroidAPS-Herin](https://github.com/tonyexodia-cell/AndroidAPS-Herin) (branche `herin-ia-separee`).
 
-- Notice : ouvrir `index.html` (ou la page GitHub Pages de ce dépôt).
-- Code source de l'application : https://github.com/tonyexodia-cell/AndroidAPS-Herin (branche `herin-ia-separee`)
-- AAPS officiel : https://github.com/nightscout/AndroidAPS
-
-**Logiciel expérimental.** Hérin n'est pas un dispositif médical et n'est validé par aucune autorité de santé. Il livre de l'insuline automatiquement : chacun l'utilise sous sa seule responsabilité.
+- `build.py` + `template.html` : le constructeur de la page.
+- `.github/workflows/update.yml` : l'Action, toutes les 6 heures ou à la demande.
+- Ne modifie pas `index.html` à la main : il est réécrit à chaque mise à jour.

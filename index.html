@@ -88,7 +88,7 @@ footer a{color:var(--accent)}
 </header>
 <div class="wrap">
 <div class="cols">
-<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#0-activer-herin">0. Activer Hérin</a></li><li><a href="#1-a-quoi-sert-herin">1. À quoi sert Hérin</a></li><li><a href="#2-le-calcul-de-la-dose">2. Le calcul de la dose</a></li><li><a href="#3-la-cible-temp-dynamique-prevention-des-hypos">3. La cible temp dynamique (prévention des hypos)</a></li><li><a href="#3-bis-la-basale-dynamique">3 bis. La basale dynamique</a></li><li><a href="#4-les-reglages-un-par-un">4. Les réglages, un par un</a></li><li><a href="#5-herin-et-le-reste-daaps">5. Hérin et le reste d&#x27;AAPS</a></li><li><a href="#6-limites-connues">6. Limites connues</a></li><li><a href="#7-pour-les-developpeurs-controles-apres-une-mise-a-jour">7. Pour les développeurs : contrôles après une mise à jour</a></li></ol></nav>
+<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#0-activer-herin">0. Activer Hérin</a></li><li><a href="#1-a-quoi-sert-herin">1. À quoi sert Hérin</a></li><li><a href="#2-le-calcul-de-la-dose">2. Le calcul de la dose</a></li><li><a href="#3-la-cible-temp-dynamique-prevention-des-hypos">3. La cible temp dynamique (prévention des hypos)</a></li><li><a href="#3-bis-la-basale-dynamique">3 bis. La basale dynamique</a></li><li><a href="#3-ter-estimation-de-linsuline-repas-experimental">3 ter. Estimation de l&#x27;insuline repas (expérimental)</a></li><li><a href="#3-quater-ia-max-smb-dynamique-experimental">3 quater. IA max SMB dynamique (expérimental)</a></li><li><a href="#3-quinquies-securite-somme-dinsuline-experimental">3 quinquies. Sécurité somme d&#x27;insuline (expérimental)</a></li><li><a href="#4-les-reglages-un-par-un">4. Les réglages, un par un</a></li><li><a href="#5-herin-et-le-reste-daaps">5. Hérin et le reste d&#x27;AAPS</a></li><li><a href="#6-limites-connues">6. Limites connues</a></li><li><a href="#7-pour-les-developpeurs-controles-apres-une-mise-a-jour">7. Pour les développeurs : contrôles après une mise à jour</a></li></ol></nav>
 <main>
 
 <hr />
@@ -260,7 +260,7 @@ H est ensuite arrondi au pas de la pompe
 <li>30 jours : hier = 30/30, avant-hier = 29/30, … il y a 30 jours = 1/30.</li>
 <li>8 semaines : la semaine dernière = 8/8, … il y a 8 semaines = 1/8.</li>
 <li><strong>Y = somme de poids × (seuil − valeur de l'hypo).</strong> Les hypos récentes ou profondes comptent plus, et elles s'additionnent.</li>
-<li><strong>X = min(160, cible du profil + Y).</strong></li>
+<li><strong>X = min(plafond, cible du profil + Y).</strong> Le plafond est un réglage (160 mg/dL par défaut).</li>
 <li>Si X est inférieur ou égal à la cible du profil, Hérin ne fait rien. Il ne baisse jamais une cible.</li>
 <li>En mode « Les deux », Y est la moyenne des Y des modes qui ont trouvé des hypos.</li>
 </ul>
@@ -270,11 +270,11 @@ H est ensuite arrondi au pas de la pompe
 <li>Raison « Personnalisée » (couleur neutre), note « Hérin : prévention des hypos ».</li>
 <li><strong>Priorité à toi</strong> : une cible manuelle ou d'une autre origine garde la priorité. Hérin reprend la main à sa fin, pour le temps restant.</li>
 <li>Hérin reconnaît sa propre cible grâce à un horodatage mémorisé.</li>
-<li>Plafond fixe : <strong>160 mg/dL</strong>. Une valeur très proche de la cible déjà en cours ne la remplace pas.</li>
+<li>Plafond réglable : <strong>110 à 160 mg/dL, 160 par défaut</strong>. Une valeur très proche de la cible déjà en cours ne la remplace pas.</li>
 </ul>
 <hr />
 <h2 id="3-bis-la-basale-dynamique">3 bis. La basale dynamique</h2>
-<p>Module séparé, <strong>désactivé par défaut</strong>, avec son propre interrupteur « <strong>Basale dynamique</strong> ». Il donne plus d'amplitude au SMB quand la glycémie monte légèrement.</p>
+<p>Module séparé, <strong>désactivé par défaut</strong>, avec son propre interrupteur « <strong>Basale dynamique</strong> ». Il donne plus d'amplitude au SMB quand la glycémie monte, aux heures où elle monte d'habitude (les pics de la journée).</p>
 <h3 id="principe">Principe</h3>
 <p>Le SMB travaille à partir d'une <strong>basale de référence</strong> : celle du profil. Quand les conditions ci-dessous sont réunies, Hérin lui donne cette basale <strong>multipliée</strong> par un facteur. Le SMB calcule alors avec cette basale plus grande : ses boluses SMB peuvent être plus grands, et, quand il juge que tout est dans la cible, il pose une basale temporaire égale à cette basale multipliée. <strong>Ce n'est pas seulement un plafond plus haut : de l'insuline est réellement livrée en plus.</strong></p>
 <h3 id="le-facteur">Le facteur</h3>
@@ -307,22 +307,178 @@ H est ensuite arrondi au pas de la pompe
 </table></div>
 <h3 id="conditions-toutes-a-la-fois-sinon-1">Conditions (toutes à la fois, sinon ×1)</h3>
 <ol>
-<li>La flèche de tendance est <strong>↗ (monte légèrement)</strong>, et la glycémie a <strong>moins de 10 minutes</strong>. Les flèches ↑ et ↑↑, la flèche à plat et les flèches descendantes donnent ×1.</li>
+<li>La flèche de tendance est <strong>une flèche qui monte : ↗, ↑, ↑↑ ou ↑↑↑</strong>, et la glycémie a <strong>moins de 10 minutes</strong>. La flèche est celle <strong>calculée et affichée par AAPS</strong> (à partir de la pente des dernières glycémies), pas celle envoyée par le capteur ou l'application source : certaines sources, comme xDrip en « Web Follow », envoient toujours « à plat ». La flèche du capteur ne sert que si AAPS ne peut pas en calculer une. La flèche à plat et les flèches descendantes donnent ×1. Une montée très rapide ne dispense pas de la condition 3 : hors de la fenêtre autour des pics, le facteur reste à ×1.</li>
 <li>La glycémie actuelle est <strong>au moins égale à la glycémie minimale pour livrer</strong>.</li>
-<li>Au dernier calcul du SMB (moins de 10 minutes), sa <strong>prédiction de glycémie finale était au-dessus de la cible</strong> : le SMB voulait déjà corriger.</li>
+<li><strong>L'heure actuelle est à moins d'1 h d'un des x pics de la journée habituelle</strong> (avant ou après), où x est le nombre de repas par jour du réglage « Repas par jour ». Comment les pics sont trouvés :</li>
+<li><strong>La journée</strong> va de l'heure de début de journée (réglage de l'estimation repas) jusqu'au début de la journée suivante, par tranches de 15 minutes.</li>
+<li><strong>Pour chaque tranche</strong>, Hérin prend la <strong>médiane</strong> de la glycémie sur les jours passés, avec les mêmes jours que pour D : les 30 derniers jours, le même jour de la semaine sur 8 semaines, ou les deux (moyenne des deux), selon le réglage « calcul de D ». Il faut au moins 3 valeurs dans la tranche.</li>
+<li><strong>Lissage</strong> : chaque point de la courbe est remplacé par la moyenne sur 1 h autour de lui (le point et 2 points de chaque côté), pour qu'un petit saut isolé ne soit pas pris pour un pic.</li>
+<li><strong>Les x pics</strong> : les x sommets les plus hauts de la courbe lissée, <strong>séparés d'au moins 2 h</strong> (deux pics plus proches ne sont pas comptés deux fois). S'il y a moins de x sommets, les tranches les plus hautes les complètent, même si elles sont à peine au-dessus du reste.</li>
+<li><strong>Le calcul est fait une fois par jour</strong> (et refait si un réglage change). Les heures des pics sont écrites dans les logs (« pics=… »).</li>
+<li><strong>Sans assez d'historique</strong> pour trouver les pics, le facteur n'est pas appliqué. La condition ne regarde plus D ni la cible.</li>
+<li>L'<strong>IA totale ne dépasse pas l'IA max</strong> (celle d'AAPS ou l'IA max dynamique), et la <strong>sécurité somme d'insuline n'est pas atteinte</strong>. Sinon le facteur n'est pas appliqué (×1) et le budget de l'heure n'est pas entamé. Sans cela, quand l'IA dépasse l'IA max, l'algorithme pose « la basale courante » en temp : ce serait la basale multipliée.</li>
 </ol>
+<p>La prédiction du SMB n'est <strong>pas</strong> utilisée : le but est de lui donner de l'amplitude pour corriger <strong>avant</strong> que l'hyperglycémie soit prévue, pas après.</p>
 <p>Dès qu'une condition n'est plus vraie, le facteur redevient ×1 au calcul suivant (toutes les 5 minutes).</p>
+<h3 id="les-securites-en-un-coup-dil">Les sécurités en un coup d'œil</h3>
+<p>Le facteur de la basale dynamique n'est appliqué (×1 sinon) que si <strong>toutes</strong> ces conditions sont vraies, et <strong>le budget de l'heure n'est entamé que quand le facteur s'applique réellement</strong> :</p>
+<ul>
+<li>une flèche qui monte (↗, ↑, ↑↑, ↑↑↑), et une glycémie de moins de 10 minutes, au moins égale à la glycémie minimale pour livrer ;</li>
+<li>l'heure actuelle est à moins d'1 h d'un des x pics de la journée habituelle ;</li>
+<li>l'<strong>IA totale ne dépasse pas l'IA max</strong>. C'est l'<strong>IA max SMB dynamique</strong> si son interrupteur est activé et que le mode simple d'AAPS est <strong>désactivé</strong>, sinon l'IA max normale d'AAPS ;</li>
+<li>la <strong>sécurité somme d'insuline</strong> n'est pas atteinte (période de 2, 3 ou 4 h selon l'âge du patient). Elle ne joue que si son interrupteur est activé ;</li>
+<li>le <strong>budget de l'heure</strong> n'est pas épuisé (voir plus bas) ;</li>
+<li>le débit maximum d'AAPS et les multiplicateurs de basale d'AAPS s'appliquent toujours.</li>
+</ul>
+<h3 id="securite-de-duree">Sécurité de durée</h3>
+<p>Un <strong>budget sur les 60 dernières minutes</strong> : le facteur ne peut s'appliquer que pendant <strong>1/facteur du temps</strong>, c'est-à-dire 1 divisé par la durée de l'insuline en heures, <strong>quelle que soit la façon dont la flèche oscille</strong>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Insuline</th>
+<th>Durée</th>
+<th>Part du temps</th>
+<th>Budget par heure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apidra</td>
+<td>2 h</td>
+<td>1/2</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>Lyumjev, Fiasp</td>
+<td>2,75 h</td>
+<td>1/2,75</td>
+<td>20 min (4 calculs)</td>
+</tr>
+<tr>
+<td>NovoRapid, Humalog, Aspart</td>
+<td>3 h</td>
+<td>1/3</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td>Umuline Rapide, Actrapid</td>
+<td>4 h</td>
+<td>1/4</td>
+<td>15 min</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Chaque calcul du SMB (toutes les 5 minutes) qui reçoit le facteur consomme 5 minutes du budget.</li>
+<li>Quand le budget de l'heure est épuisé, le facteur est refusé (×1) jusqu'à ce que des minutes sortent de la fenêtre.</li>
+<li>Avec Humalog : 20 minutes d'affilée au maximum, puis le facteur ne revient pas avant que la première minute utilisée ait plus d'une heure. Une flèche qui oscille ne permet pas de dépasser les 20 minutes par heure.</li>
+<li>Le compteur est gardé en mémoire : il repart à zéro si AAPS redémarre.</li>
+</ul>
+<h3 id="le-plafond-de-basale-pendant-le-facteur">Le plafond de basale pendant le facteur</h3>
+<p>Réglage : <strong>« Basale dynamique : débit de basal max pendant le facteur »</strong> (visible seulement quand la basale dynamique est activée). Choix : Désactivé, 3, 3,5, 4, 4,5, 5, 6, 7 ou 8 U/h.</p>
+<ul>
+<li><strong>Désactivé</strong> (par défaut) : rien ne change. Le plafond est celui d'AAPS.</li>
+<li>Avec une valeur : <strong>pendant que le facteur est appliqué</strong>, le plafond de basale du SMB devient cette valeur, si elle est plus haute que celui d'AAPS. Il ne baisse jamais le plafond d'AAPS. Dès que le facteur s'arrête, le plafond d'AAPS revient au calcul suivant (5 minutes).</li>
+<li>Ce réglage est celui de Hérin : il fonctionne <strong>en mode simple comme hors mode simple</strong>. En mode simple, AAPS calcule lui-même son « Débit de basal max » (3 × la basale maximale du profil) et ne le laisse pas modifier : sans ce réglage, le facteur n'aurait presque aucun effet si le SMB demande plus que ce plafond.</li>
+<li>Les multiplicateurs de basale d'AAPS (basale courante, basale quotidienne) et la limite dure d'AAPS continuent de s'appliquer, avec la basale multipliée.</li>
+<li>Le plafond haut n'est actif que dans le budget de l'heure (Humalog : 20 minutes par heure au maximum).</li>
+</ul>
 <h3 id="les-plafonds-suivent">Les plafonds suivent</h3>
-<p>Les plafonds de basale du SMB (multiplicateur de la basale courante, multiplicateur de la basale maximale journalière, basale maximale relevée à la basale maximale du jour) sont calculés avec la basale multipliée, comme si tu avais augmenté la basale du profil à la main. Restent inchangés : le <strong>maximum d'IA</strong> d'AAPS, la <strong>limite dure de basale</strong> d'AAPS et les protections du SMB (pas de SMB si sa prédiction est sous la cible, etc.).</p>
+<p>Les plafonds de basale du SMB (multiplicateur de la basale courante, multiplicateur de la basale maximale journalière, basale maximale relevée à la basale maximale du jour) sont calculés avec la basale multipliée, comme si tu avais augmenté la basale du profil à la main. Restent inchangés : le <strong>maximum d'IA</strong> d'AAPS, la <strong>limite dure de basale</strong> d'AAPS et les protections du SMB (pas de SMB si sa prédiction est sous la cible, temp à 0 si une glycémie basse est prévue, etc.). Pendant le facteur, le frein du SMB quand sa prédiction passe sous la cible est affaibli : il retire une quantité d'insuline fixe à une basale plus grande.</p>
 <h3 id="important-la-basale-du-profil">Important : la basale du profil</h3>
 <p><strong>La basale du profil doit être la basale minimale nécessaire.</strong> Ne la gonfle jamais pour couvrir des heures critiques : le facteur s'ajoute à ce que tu as réglé, et une basale déjà augmentée serait comptée deux fois.</p>
 <p>Quand le facteur s'applique, la raison du calcul du SMB (écran OpenAPS) commence par « [Hérin : basale x3] ». Une ligne de debug est aussi écrite dans les logs.</p>
 <h3 id="limites">Limites</h3>
 <ul>
 <li>Hérin continue d'ajouter son propre bolus de correction, et l'algorithme ne voit pas l'insuline de Hérin : pendant une montée, l'effet cumulé des deux peut être important.</li>
-<li>La prédiction du SMB date du calcul précédent (5 minutes).</li>
 </ul>
 <hr />
+<h2 id="3-ter-estimation-de-linsuline-repas-experimental">3 ter. Estimation de l'insuline repas (expérimental)</h2>
+<p>Une aide pour estimer l'insuline d'un repas. <strong>Expérimentale</strong> : elle ne remplace pas ton jugement ni le calculateur de bolus. Visible seulement quand l'algorithme Hérin est sélectionné.</p>
+<h3 id="ou">Où</h3>
+<p>Menu <strong>Traitements</strong> de l'écran principal (le bouton en bas à gauche) : la ligne <strong>« Estimation insuline repas »</strong>, avec une icône de couvert. Elle n'apparaît que si Hérin est l'algorithme actif. Elle ouvre une petite fenêtre :
+1. <strong>« Estimation de l'insuline repas »</strong> calcule la dose et la met dans un champ.
+2. Le champ est modifiable (boutons − et +, ou en tapant).
+3. La case <strong>« Ajouter les glucides »</strong> est cochée par défaut : après un bolus réussi, les glucides sont enregistrés dans AAPS à l'heure de l'injection, = dose × ton rapport G/I du profil (champ en grammes modifiable). Ils comptent dans les COB et sont donc vus par l'algorithme. Décoche la case si l'insuline n'est pas pour un repas (la limite de glucides d'AAPS s'applique).
+4. <strong>« Injecter »</strong> (avec confirmation) envoie un bolus normal, noté « Repas Hérin ». Les limites de bolus d'AAPS s'appliquent. Après l'envoi, il faut refaire une estimation pour injecter à nouveau.
+Deux boutons changent le numéro du repas sans injecter : <strong>« Repas suivant »</strong> (par exemple si le bolus a été fait avec le calculateur de glucides) et <strong>« Repas précédent »</strong> (retire le dernier repas du jour, par erreur ou si tout n'a pas été injecté d'un coup). L'estimation se recalcule après chaque clic. Une ligne « Dose sans retirer l'IA » donne, pour comparaison, la dose du même calcul sans soustraire l'IA ; le champ de dose, lui, garde le calcul complet.
+La fenêtre affiche aussi, bien visible, l'<strong>IA totale actuelle</strong> (rappelée dans la confirmation avant l'injection), pour garder un œil sur ce qui est déjà actif. La fenêtre affiche la glycémie et sa flèche, et prévient si la glycémie est sous le minimum pour livrer, ancienne, ou en baisse.</p>
+<h3 id="le-calcul">Le calcul</h3>
+<ul>
+<li><strong>DTQ</strong> = 50 % de la moyenne des 7 derniers jours complets (0 h à 24 h) + 50 % de la veille (jour complet). S'il y a moins de 7 jours, ceux qui existent sont moyennés. Un jour dont la dose est inférieure à la moitié de la plus grande dose de la semaine est considéré incomplet et ignoré (moyenne et « veille »). Sans aucune donnée : pas d'estimation.</li>
+<li><strong>A2</strong> = DTQ − la somme de la basale du profil sur 24 h (jamais négatif). C'est l'insuline des repas d'une journée.</li>
+<li><strong>C2</strong> = A2 / nombre de repas par jour (réglage).</li>
+<li><strong>D (déjà injecté)</strong> = tout ce qui a été délivré depuis le début de journée (bolus, SMB, Hérin, et basale réellement délivrée, temp basales comprises) − la basale du profil des heures <strong>écoulées</strong> (ex. 8 h × 0,70 = 5,6 U à 14 h). Peut être négatif.</li>
+<li><strong>IA</strong> = insuline active totale (bolus + basale). Une IA négative n'est pas coupée : elle augmente la dose, et l'excès est retiré la fois suivante par D.</li>
+<li><strong>n</strong> = numéro du repas = 1 + le nombre d'injections faites avec ce bouton depuis le début de journée (Hérin les note dans son propre registre).</li>
+<li><strong>Type d'insuline</strong> (la durée choisie dans les réglages de Hérin) : Umuline / Actrapid, la part du repas entière ; NovoRapid / Humalog / Aspart / Lyumjev / Fiasp, <strong>2/3 de la part</strong> ; Apidra, <strong>1/3 de la part</strong>. Ce qui n'est pas injecté tout de suite reste dans le reliquat et s'ajoute au repas suivant.</li>
+<li><strong>Dose</strong> = reliquat + part × coefficient − IA, soit min( min((n − 1) × C2 + coefficient × C2 ; A2) − D − IA ; 1,5 × C2 ; A2 − D ), jamais négative, arrondie au pas de la pompe. Le plafond 1,5 × C2 reste celui de la part entière. Le reliquat est ce qui manque des repas précédents ((n − 1) × C2 − D) ; D compte tout ce qui a été injecté, SMB et Hérin compris.</li>
+</ul>
+<p>Exemple avec Humalog : C2 = 9 U, repas 1 sans IA : 6 U ; repas 2, si rien n'a été injecté de plus : 3 U de reliquat + 6 U = 9 U. Exemple avec Actrapid : A2 = 18 U, 3 repas, C2 = 6 U. Repas 1 avec IA = 1 → 5 U. Repas 2 : 12 − (déjà injecté) − IA. Quand A2 est épuisé : 0. Un 4e clic avec 3 repas donne le reste de A2, ou 0.</p>
+<h3 id="debut-de-journee">Début de journée</h3>
+<p>À l'heure choisie (6 h par défaut) le compteur de repas repart à 1 et « déjà injecté » est compté depuis cette heure. La règle 0 h à 24 h ne sert que pour le DTQ.</p>
+<h3 id="reglages-ecran-des-reglages-de-herin">Réglages (écran des réglages de Hérin)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Réglage</th>
+<th>Type</th>
+<th>Défaut</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Estimation insuline repas : nombre de repas par jour</strong></td>
+<td>Liste 2 à 6</td>
+<td>3</td>
+<td>Partage A2 en C2</td>
+</tr>
+<tr>
+<td><strong>Estimation insuline repas : heure de début de journée</strong></td>
+<td>Liste 0 h à 12 h</td>
+<td>6 h</td>
+<td>Remise à zéro du compteur de repas</td>
+</tr>
+<tr>
+<td><strong>IA max SMB dynamique (expérimental)</strong></td>
+<td>Interrupteur</td>
+<td>Désactivé</td>
+<td>Remplace l'IA max du SMB par (part d'un repas × facteur de l'insuline) − IA-H prévue à C (sans plancher). Sans effet en mode simple. Voir le § 3 quater.</td>
+</tr>
+<tr>
+<td><strong>Sécurité somme d'insuline (expérimental)</strong></td>
+<td>Interrupteur</td>
+<td>Désactivé</td>
+<td>Si l'insuline hors basale de la période (2, 3 ou 4 h selon l'âge du patient) atteint la part d'un repas complète : plus de SMB ni de bolus Hérin. Voir le § 3 quinquies.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-quater-ia-max-smb-dynamique-experimental">3 quater. IA max SMB dynamique (expérimental)</h2>
+<p>Un réglage Hérin, <strong>« IA max SMB dynamique »</strong>, désactivé par défaut. Activé, il <strong>remplace</strong> l'« IA max » du SMB par une valeur qui suit ce que Hérin a déjà donné et va donner. Il ne s'ajoute pas à l'IA max normale : un seul plafond joue.</p>
+<h3 id="le-calcul_1">Le calcul</h3>
+<p><strong>Plafond = part d'un repas × facteur de l'insuline − IA-H prévue à l'heure C</strong>, jamais négatif, et toujours dans la limite dure d'AAPS. Il n'y a <strong>pas de plancher</strong>.</p>
+<p>Le facteur suit l'insuline choisie dans le réglage « Horizon », comme l'estimation repas : <strong>Umuline / Actrapid : 1</strong> (part complète) ; <strong>NovoRapid, Humalog, Aspart, Lyumjev, Fiasp : 2/3</strong> (part moins 1/3) ; <strong>Apidra : 1/3</strong> (part moins 2/3). Le reste du repas se donne plus tard avec l'estimation repas.
+- <strong>Part d'un repas</strong> : la même valeur que « part du repas » dans l'estimation de l'insuline repas (voir § 3 ter). Elle ne change pas dans la journée (seulement à minuit, quand le DTQ se recalcule, ou si le profil ou le nombre de repas change).
+- <strong>IA-H prévue à C</strong> : ce qu'il restera à l'heure C de l'insuline de Hérin (IA-H actuelle, avec sa décroissance) <strong>plus</strong> ce que Hérin livrera encore d'ici C. Hérin ne dépend pas de la glycémie du moment mais de l'historique (D), donc on peut le rejouer cycle après cycle : à chaque cycle, il livre si la glycémie habituelle de ce moment (médiane des jours passés) est au moins égale à la glycémie minimale pour livrer, et ne livre pas sinon, avec la même formule (H = G − IA-H). Chaque dose simulée décroît ensuite comme une vraie. La glycémie future réelle n'est pas connue : c'est une prévision.
+- <strong>Pas de plancher</strong> : l'IA de basale d'AAPS est nette (seule la différence avec la basale du profil compte), donc ta basale programmée n'ajoute rien. Quand le plafond est à 0, la basale du profil continue et <strong>Hérin livre normalement</strong> (il ne lit pas ce plafond) ; seuls le SMB et les basales au-dessus du profil (dont la basale dynamique) sont bloqués tant que l'IA est au-dessus du plafond.
+- <strong>Ce n'est pas une limite d'IA totale</strong> : les bolus manuels, ceux de l'estimation repas et ceux de Hérin ne sont pas bloqués par ce plafond.
+- Les autres réglages du SMB (multiplicateur, basale max…) continuent de s'appliquer et modèrent le SMB à l'intérieur du plafond.
+- Sans donnée (pas de jour complet, pas de glycémie, pas de profil) : l'IA max normale s'applique.
+- Le calcul est gardé 4 minutes. Le journal contient une ligne « Herin IA max dynamique: part du repas=… IA-H prévue à C=… ».</p>
+<h3 id="mode-simple-la-fonction-nagit-pas">Mode simple : la fonction n'agit pas</h3>
+<p>En <strong>mode simple d'AAPS</strong>, c'est l'IA max normale (calculée par AAPS) qui s'applique et l'IA max dynamique n'est pas utilisée. Pour l'utiliser, il faut <strong>sortir du mode simple</strong> : Réglages (menu, roue dentée) → Général / Préférences → désactiver <strong>« Mode simple »</strong> (selon la version, l'option est dans les préférences générales d'AAPS). Une fois le mode simple coupé, active <strong>« IA max SMB dynamique »</strong> dans les réglages de Hérin. Hors mode simple, le plafond de l'IA max de la fiche SMB est ignoré tant que le réglage dynamique est actif, et reprend dès que tu le désactives.</p>
+<h2 id="3-quinquies-securite-somme-dinsuline-experimental">3 quinquies. Sécurité somme d'insuline (expérimental)</h2>
+<p>Un réglage Hérin, <strong>« Sécurité somme d'insuline »</strong>, désactivé par défaut. Il limite la quantité d'insuline <strong>hors basale</strong> donnée sur une période.</p>
+<ul>
+<li><strong>Période</strong> : celle du réglage AAPS <strong>Sécurité → Âge du patient</strong> : enfant 2 h, adolescent 3 h, adulte, adulte résistant à l'insuline et femme enceinte 4 h.</li>
+<li><strong>Ce qui compte</strong> : tous les boluses de la période : manuels, repas (estimation repas comprise), SMB et Hérin. La basale du profil et les temp basales ne comptent pas. Les bolus étendus ne sont pas comptés. Les amorçages de la pompe non plus.</li>
+<li><strong>Plafond</strong> : la part d'un repas <strong>complète</strong> (C2), quelle que soit l'insuline. Il n'y a pas de retrait de 1/3 ou 2/3 ici : ce retrait ne sert qu'à la dose de l'estimation repas, qui laisse ainsi de la marge au SMB et à Hérin avec un analogue.</li>
+<li><strong>Tout ou rien</strong> : quand la somme atteint C2, <strong>aucun SMB et aucun bolus Hérin</strong> n'est donné. Sous C2, ils passent normalement et aucune dose n'est raccourcie, donc la dernière peut dépasser un peu C2. La basale continue, mais <strong>sans le facteur de la basale dynamique</strong> (×1). Dès que les plus anciens boluses sortent de la période, la somme redescend et tout redémarre.</li>
+<li><strong>Tes bolus manuels ne sont jamais bloqués.</strong> Si la somme ne suffit pas, c'est à toi d'envoyer un bolus : la machine ne le décide pas seule.</li>
+<li>Fonctionne <strong>aussi en mode simple</strong>, car il ne touche pas à l'IA max d'AAPS. Il s'ajoute à l'IA max SMB dynamique : le plus strict gagne.</li>
+<li>Si la part d'un repas ne peut pas être calculée (pas assez d'historique), la sécurité ne bloque rien.</li>
+</ul>
 <h2 id="4-les-reglages-un-par-un">4. Les réglages, un par un</h2>
 <h3 id="reglages-de-herin">Réglages de Hérin</h3>
 <div class="tw"><table>
@@ -369,7 +525,25 @@ H est ensuite arrondi au pas de la pompe
 <td><strong>Basale dynamique</strong></td>
 <td>Interrupteur</td>
 <td>Désactivé</td>
-<td>Voir le § 3 bis. Le SMB travaille avec une basale multipliée par la durée de l'insuline quand la flèche monte légèrement (↗), que la glycémie est au moins égale à la glycémie minimale et que sa prédiction est au-dessus de la cible. La basale du profil doit être la basale minimale nécessaire.</td>
+<td>Voir le § 3 bis. Le SMB travaille avec une basale multipliée par la durée de l'insuline quand la flèche monte (↗, ↑, ↑↑, ↑↑↑), qu'on est à moins d'1 h d'un des pics de la journée, et que la glycémie est au moins égale à la glycémie minimale. Limité à 1/durée de l'insuline du temps sur 60 minutes (Humalog : 20 min par heure). La basale du profil doit être la basale minimale nécessaire.</td>
+</tr>
+<tr>
+<td><strong>Basale dynamique : débit de basal max pendant le facteur</strong></td>
+<td>Liste</td>
+<td>Désactivé</td>
+<td>Plafond de basale (3 à 8 U/h) uniquement pendant que le facteur de la basale dynamique est appliqué. Sans effet si plus bas que le plafond d'AAPS. Voir le § 3 bis.</td>
+</tr>
+<tr>
+<td><strong>Estimation insuline repas : nombre de repas par jour</strong></td>
+<td>Liste</td>
+<td>3</td>
+<td>Voir le § 3 ter (expérimental).</td>
+</tr>
+<tr>
+<td><strong>Estimation insuline repas : heure de début de journée</strong></td>
+<td>Liste</td>
+<td>6 h</td>
+<td>Voir le § 3 ter (expérimental).</td>
 </tr>
 <tr>
 <td><strong>Cible temp dynamique</strong></td>
@@ -382,6 +556,12 @@ H est ensuite arrondi au pas de la pompe
 <td>80, 85, 90, 95, 100</td>
 <td>80</td>
 <td>Sous cette valeur, une glycémie passée compte comme une hypo. Un seuil plus haut donne un Y plus grand. Visible seulement si l'interrupteur est actif.</td>
+</tr>
+<tr>
+<td><strong>Cible temp dynamique : plafond de la cible</strong></td>
+<td>110 à 160, par 10</td>
+<td>160</td>
+<td>La cible temporaire dynamique ne dépasse jamais cette valeur. Elle plafonne aussi la cible prévue pour C utilisée par la basale dynamique et le niveau de D automatique. Une cible de profil plus haute n'est jamais baissée. Visible seulement si l'interrupteur est actif.</td>
 </tr>
 <tr>
 <td><strong>Hérin : bips du pod pendant ses bolus</strong></td>
@@ -410,7 +590,7 @@ H est ensuite arrondi au pas de la pompe
 </tr>
 <tr>
 <td>Plafond de la cible temp dynamique</td>
-<td>160 mg/dL</td>
+<td>160 mg/dL par défaut (réglable)</td>
 </tr>
 <tr>
 <td>Tolérance de fraîcheur des données</td>

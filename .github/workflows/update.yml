@@ -1,0 +1,37 @@
+name: Mise à jour de la notice
+
+# Reconstruit index.html à partir de NOTICE_HERIN.md (dépôt de l'application), toutes les 6 heures,
+# ou à la demande (onglet Actions, « Run workflow »).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer markdown
+        run: pip install markdown
+      - name: Télécharger la notice
+        run: curl -fsSL -o NOTICE_HERIN.md https://raw.githubusercontent.com/tonyexodia-cell/AndroidAPS-Herin/herin-ia-separee/NOTICE_HERIN.md
+      - name: Construire la page
+        run: python build.py NOTICE_HERIN.md index.html
+      - name: Publier si la page a changé
+        run: |
+          git config user.name "notice-bot"
+          git config user.email "notice-bot@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "Aucun changement"
+          else
+            git commit -m "Mise à jour automatique de la notice"
+            git push
+          fi

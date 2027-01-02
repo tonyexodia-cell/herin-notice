@@ -309,7 +309,7 @@ H est ensuite arrondi au pas de la pompe
 <ol>
 <li>La flèche de tendance est <strong>une flèche qui monte : ↗, ↑, ↑↑ ou ↑↑↑</strong>, et la glycémie a <strong>moins de 10 minutes</strong>. La flèche est celle <strong>calculée et affichée par AAPS</strong> (à partir de la pente des dernières glycémies), pas celle envoyée par le capteur ou l'application source : certaines sources, comme xDrip en « Web Follow », envoient toujours « à plat ». La flèche du capteur ne sert que si AAPS ne peut pas en calculer une. La flèche à plat et les flèches descendantes donnent ×1. Une montée très rapide ne dispense pas de la condition 3 : hors de la fenêtre autour des pics, le facteur reste à ×1.</li>
 <li>La glycémie actuelle est <strong>au moins égale à la glycémie minimale pour livrer</strong>.</li>
-<li><strong>L'heure actuelle est à moins d'1 h d'un des x pics de la journée habituelle</strong> (avant ou après), où x est le nombre de repas par jour du réglage « Repas par jour ». Comment les pics sont trouvés :</li>
+<li><strong>L'heure actuelle est entre 1 h avant et 3 h après un des x pics de la journée habituelle</strong>, où x est le nombre de repas par jour du réglage « Repas par jour ». Comment les pics sont trouvés :</li>
 <li><strong>La journée</strong> va de l'heure de début de journée (réglage de l'estimation repas) jusqu'au début de la journée suivante, par tranches de 15 minutes.</li>
 <li><strong>Pour chaque tranche</strong>, Hérin prend la <strong>médiane</strong> de la glycémie sur les jours passés, avec les mêmes jours que pour D : les 30 derniers jours, le même jour de la semaine sur 8 semaines, ou les deux (moyenne des deux), selon le réglage « calcul de D ». Il faut au moins 3 valeurs dans la tranche.</li>
 <li><strong>Lissage</strong> : chaque point de la courbe est remplacé par la moyenne sur 1 h autour de lui (le point et 2 points de chaque côté), pour qu'un petit saut isolé ne soit pas pris pour un pic.</li>
@@ -324,7 +324,7 @@ H est ensuite arrondi au pas de la pompe
 <p>Le facteur de la basale dynamique n'est appliqué (×1 sinon) que si <strong>toutes</strong> ces conditions sont vraies, et <strong>le budget de l'heure n'est entamé que quand le facteur s'applique réellement</strong> :</p>
 <ul>
 <li>une flèche qui monte (↗, ↑, ↑↑, ↑↑↑), et une glycémie de moins de 10 minutes, au moins égale à la glycémie minimale pour livrer ;</li>
-<li>l'heure actuelle est à moins d'1 h d'un des x pics de la journée habituelle ;</li>
+<li>l'heure actuelle est entre 1 h avant et 3 h après un des x pics de la journée habituelle ;</li>
 <li>l'<strong>IA totale ne dépasse pas l'IA max</strong>. C'est l'<strong>IA max SMB dynamique</strong> si son interrupteur est activé et que le mode simple d'AAPS est <strong>désactivé</strong>, sinon l'IA max normale d'AAPS ;</li>
 <li>la <strong>sécurité somme d'insuline</strong> n'est pas atteinte (période de 2, 3 ou 4 h selon l'âge du patient). Elle ne joue que si son interrupteur est activé ;</li>
 <li>le <strong>budget de l'heure</strong> n'est pas épuisé (voir plus bas) ;</li>
@@ -549,7 +549,7 @@ La fenêtre affiche aussi, bien visible, l'<strong>IA totale actuelle</strong> (
 <td><strong>Basale dynamique</strong></td>
 <td>Interrupteur</td>
 <td>Désactivé</td>
-<td>Voir le § 3 bis. Le SMB travaille avec une basale multipliée par la durée de l'insuline quand la flèche monte (↗, ↑, ↑↑, ↑↑↑), qu'on est à moins d'1 h d'un des pics de la journée, et que la glycémie est au moins égale à la glycémie minimale. Limité à 1/durée de l'insuline du temps sur 60 minutes (Humalog : 20 min par heure). La basale du profil doit être la basale minimale nécessaire.</td>
+<td>Voir le § 3 bis. Le SMB travaille avec une basale multipliée par la durée de l'insuline quand la flèche monte (↗, ↑, ↑↑, ↑↑↑), qu'on est entre 1 h avant et 3 h après un des pics de la journée, et que la glycémie est au moins égale à la glycémie minimale. Limité à 1/durée de l'insuline du temps sur 60 minutes (Humalog : 20 min par heure). La basale du profil doit être la basale minimale nécessaire.</td>
 </tr>
 <tr>
 <td><strong>Basale dynamique : débit de basal max pendant le facteur</strong></td>
